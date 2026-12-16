@@ -95,7 +95,7 @@ void playGame() {
     level = 10;
   }
   
-  // Draw the speed tier indicator (basically for every 5 points it wall create tiny boxes)
+  // Draw the speed tier indicator (basically for every 5 points it wall create tiny white boxes at the top left corner)
   for (int i = 0; i < level; i++) {
     rect(20 + (i * 14), 46, 8, 8);
   }

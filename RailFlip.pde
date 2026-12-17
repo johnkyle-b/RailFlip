@@ -12,21 +12,38 @@
  * states and custom functions. I customized the rail layout, block speeds, level
  * indicator loop, and on-screen instructions, and tested all inputs myself.
  */
+//library for sounds
+import processing.sound.*;
 
-// GLOBAL VARIABLES
+SoundFile scoreUp;
+SoundFile explosion;
+SoundFile bgMusic;
+SoundFile jump;
+   
+ // GLOBAL VARIABLES
 int gameState = 0; // 0 = Start Screen, 1 = Playing, 2 = Game Over
 int score = 0;
 int highScore = 0;
 
 // Player and obstacle variables
-boolean onFloor = true;
+boolean playerOnFloor = true;
+float boxW = 30;
+float boxH = 45;
 float boxX = 600;
+float boxY = 110;
 boolean boxOnFloor = true;
 float speed = 5.0;
+float playerW = 30;
+float playerH = 30;
 float playerY = 110;
 float playerX = 90;
 
 void setup() {
+  scoreUp = new SoundFile(this, "data/scoreUp.wav");
+  explosion = new SoundFile(this, "data/explosion.wav");
+  bgMusic = new SoundFile(this, "data/bgMusic.mp3");
+  jump = new SoundFile(this, "data/jump.wav");
+  
   size(600, 400);
   surface.setTitle("Rail Flip");
 }
@@ -50,25 +67,36 @@ void draw() {
 // GAMEPLAY LOGIC
 void playGame() {
   // 1. Draw the player square on either the floor (260) or ceiling (110)
-  playerY = 110;
-  if (onFloor) {
+  if (playerOnFloor) {
+    fill(60, 140, 255);
     playerY = 260;
   }
-  fill(0);
+  else
+  {
+    fill(255, 60, 60);
+    playerY = 110;
+  }
+  
+  //fill(0);
   stroke(255);
   strokeWeight(2);
-  rect(playerX, playerY, 30, 30);
+  rect(playerX, playerY, playerW,playerH);
 
   // 2. Move and draw the incoming obstacle block
   boxX -= speed;
-  float boxY = 110;
   if (boxOnFloor) {
     boxY = 245;
   }
-  rect(boxX, boxY, 30, 45);
+  else
+  {
+    boxY = 110;
+  }
+  fill(0);
+  rect(boxX, boxY, boxW, boxH);
 
   // 3. Reset the block off-screen, award 1 point, and increase speed
   if (boxX < -30) {
+    scoreUp.play();
     boxX = width;
     boxOnFloor = random(1) < 0.5;
     score++;
@@ -80,6 +108,9 @@ void playGame() {
 
   // 4. Check for a crash using our custom return function
   if (checkCollision(boxX, boxOnFloor)) {
+    explosion.play();
+    bgMusic.stop();
+    
     gameState = 2;
   }
 
@@ -95,7 +126,7 @@ void playGame() {
     level = 10;
   }
   
-  // Draw the speed tier indicator (basically for every 5 points it wall create tiny white boxes at the top left corner)
+  // Draw the speed tier indicator (basically for every 5 points it wall create tiny boxes)
   for (int i = 0; i < level; i++) {
     rect(20 + (i * 14), 46, 8, 8);
   }
@@ -121,13 +152,14 @@ void drawRails(float topY, float bottomY) {
 // Custom Function 2: Uses parameters and returns true if player hits the block
 boolean checkCollision(float obstacleX, boolean obstacleOnFloor) {
   boolean sameX = (obstacleX < playerX + 30) && (obstacleX + 30 > playerX);
-  boolean sameRail = (onFloor == obstacleOnFloor);
+  boolean sameRail = (playerOnFloor == obstacleOnFloor);
   return sameX && sameRail;
 }
 
 // Helper function to reset game values for a new round
 void resetGame() {
-  onFloor = true;
+
+  playerOnFloor = true;
   boxX = width;
   boxOnFloor = true;
   speed = 5.0;
@@ -163,10 +195,18 @@ void drawGameOverScreen() {
 // INPUT HANDLING (Safe against unexpected keys or clicks)
 void handleAction() {
   if (gameState == 0) {
+    //plays music when we are playing the game
+    bgMusic.loop();
     gameState = 1;
-  } else if (gameState == 1) {
-    onFloor = !onFloor;
-  } else {
+  } 
+  //Make it so that our player only moves up and down during playing state
+  else if (gameState == 1) {
+    jump.play();
+    playerOnFloor = !playerOnFloor;
+  } 
+  else {
+    
+    bgMusic.loop();
     resetGame();
   }
 }
@@ -175,6 +215,7 @@ void mousePressed() {
   handleAction();
 }
 
+//built in callback
 void keyPressed() {
   if (key == ' ') {
     handleAction();

@@ -130,7 +130,9 @@ void playGame() {
   for (int i = 0; i < level; i++) {
     rect(20 + (i * 14), 46, 8, 8);
   }
-
+  
+  //Display our score text and guide text
+  
   textAlign(RIGHT);
   text("BEST: " + highScore, width - 20, 35);
 
@@ -145,6 +147,7 @@ void playGame() {
 void drawRails(float topY, float bottomY) {
   stroke(255);
   strokeWeight(2);
+  //uses width so the rails reacches all the way to width of the window screen
   line(0, topY, width, topY);
   line(0, bottomY, width, bottomY);
 }
@@ -205,17 +208,18 @@ void handleAction() {
     playerOnFloor = !playerOnFloor;
   } 
   else {
-    
+    //reset the game state
     bgMusic.loop();
     resetGame();
   }
 }
 
+//built in callback for checking mouse input
 void mousePressed() {
   handleAction();
 }
 
-//built in callback
+//built in callback for checking keyboard input
 void keyPressed() {
   if (key == ' ') {
     handleAction();

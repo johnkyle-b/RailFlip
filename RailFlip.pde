@@ -26,19 +26,22 @@ int score = 0;
 int highScore = 0;
 
 // Player and obstacle variables
-boolean playerOnFloor = true;
 float boxW = 30;
 float boxH = 45;
 float boxX = 600;
 float boxY = 110;
 boolean boxOnFloor = true;
-float speed = 15.0;
+
+boolean playerOnFloor = true;
+float default_speed = 5;
+float current_speed = default_speed;
 float playerW = 30;
 float playerH = 30;
 float playerY = 110;
 float playerX = 90;
 
 void setup() {
+  //Used Ai
   scoreUp = new SoundFile(this, "data/scoreUp.wav");
   explosion = new SoundFile(this, "data/explosion.wav");
   bgMusic = new SoundFile(this, "data/bgMusic.mp3");
@@ -83,7 +86,7 @@ void playGame() {
   rect(playerX, playerY, playerW,playerH);
 
   // 2. Move and draw the incoming obstacle block
-  boxX -= speed;
+  boxX -= current_speed;
   if (boxOnFloor) {
     boxY = 245;
   }
@@ -103,7 +106,7 @@ void playGame() {
     if (score > highScore) {
       highScore = score;
     }
-    speed += 0.25;
+    current_speed += 0.25;
   }
 
   // 4. Check for a crash using our custom return function
@@ -165,7 +168,7 @@ void resetGame() {
   playerOnFloor = true;
   boxX = width;
   boxOnFloor = true;
-  speed = 5.0;
+  current_speed = default_speed;
   score = 0;
   gameState = 1;
 }

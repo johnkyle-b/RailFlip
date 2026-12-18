@@ -1,3 +1,4 @@
+
 /*
  * Project Title: Rail Flip
  * Author: John Kyle C. Berangel
@@ -12,15 +13,19 @@
  * states and custom functions. I customized the rail layout, block speeds, level
  * indicator loop, and on-screen instructions, and tested all inputs myself.
  */
-//library for sounds
+
+// Libraries for sounds
 import processing.sound.*;
 
+// GLOBAL VARIABLES
+
+// Sound variables
 SoundFile scoreUp;
 SoundFile explosion;
 SoundFile bgMusic;
 SoundFile jump;
-   
- // GLOBAL VARIABLES
+
+// Game state variables
 int gameState = 0; // 0 = Start Screen, 1 = Playing, 2 = Game Over
 int score = 0;
 int highScore = 0;
@@ -40,16 +45,22 @@ float playerH = 30;
 float playerY = 110;
 float playerX = 90;
 
+
+// SETUP
+
 void setup() {
-  //Used Ai
+  // Used AI for this to learn how to play sounds in Processing
   scoreUp = new SoundFile(this, "data/scoreUp.wav");
   explosion = new SoundFile(this, "data/explosion.wav");
   bgMusic = new SoundFile(this, "data/bgMusic.mp3");
   jump = new SoundFile(this, "data/jump.wav");
-  
+
   size(600, 400);
   surface.setTitle("Rail Flip");
 }
+
+
+// MAIN DRAW LOOP
 
 void draw() {
   background(0);
@@ -60,64 +71,110 @@ void draw() {
   // Selection (if / else if / else) switches between screens
   if (gameState == 0) {
     drawStartScreen();
-  } else if (gameState == 1) {
+  } 
+  else if (gameState == 1) {
     playGame();
-  } else {
+  } 
+  else {
     drawGameOverScreen();
   }
 }
 
-// GAMEPLAY LOGIC
+
+// GAMEPLAY
+
 void playGame() {
-  // 1. Draw the player square on either the floor (260) or ceiling (110)
+
+  // 1. GAME LOGIC
+  updatePlayer();
+  updateObstacle();
+  checkObstacleReset();
+  checkGameCollision();
+
+  // 2. GAME RENDERING
+  drawPlayer();
+  drawObstacle();
+  drawHUD();
+}
+
+
+// GAME LOGIC FUNCTIONS
+
+// Updates the player's position depending on the selected rail
+void updatePlayer() {
   if (playerOnFloor) {
-    fill(60, 140, 255);
     playerY = 260;
-  }
-  else
-  {
-    fill(255, 60, 60);
+  } 
+  else {
     playerY = 110;
   }
-  
-  //fill(0);
-  stroke(255);
-  strokeWeight(2);
-  rect(playerX, playerY, playerW,playerH);
+}
 
-  // 2. Move and draw the incoming obstacle block
+// Moves the incoming obstacle
+void updateObstacle() {
   boxX -= current_speed;
+
   if (boxOnFloor) {
     boxY = 245;
-  }
-  else
-  {
+  } 
+  else {
     boxY = 110;
   }
-  fill(0);
-  rect(boxX, boxY, boxW, boxH);
+}
 
-  // 3. Reset the block off-screen, award 1 point, and increase speed
+// Resets the block off-screen, awards 1 point, and increases speed
+void checkObstacleReset() {
   if (boxX < -30) {
     scoreUp.play();
+
     boxX = width;
     boxOnFloor = random(1) < 0.5;
+
     score++;
+
     if (score > highScore) {
       highScore = score;
     }
+
     current_speed += 0.25;
   }
+}
 
-  // 4. Check for a crash using our custom return function
+// Checks if the player crashes into an obstacle
+void checkGameCollision() {
   if (checkCollision(boxX, boxOnFloor)) {
     explosion.play();
     bgMusic.stop();
-    
+
     gameState = 2;
   }
+}
 
-  // 5. On-screen HUD (Score, Level Squares, Best, and Control Hint)
+
+// RENDERING FUNCTIONS
+
+// Draws the player square on either the floor or ceiling
+void drawPlayer() {
+  if (playerOnFloor) {
+    fill(60, 140, 255);
+  } 
+  else {
+    fill(255, 60, 60);
+  }
+
+  stroke(255);
+  strokeWeight(2);
+  rect(playerX, playerY, playerW, playerH);
+}
+
+// Draws the incoming obstacle block
+void drawObstacle() {
+  fill(0);
+  rect(boxX, boxY, boxW, boxH);
+}
+
+// Draws the score, level indicators, best score, and control hint
+void drawHUD() {
   fill(255);
   textAlign(LEFT);
   textSize(18);
@@ -125,17 +182,17 @@ void playGame() {
 
   // Iteration (for-loop): draws small squares under the score for each speed tier
   int level = 1 + (score / 5);
+
   if (level > 10) {
     level = 10;
   }
-  
-  // Draw the speed tier indicator (basically for every 5 points it wall create tiny boxes)
+
+  // Draw the speed tier indicator
   for (int i = 0; i < level; i++) {
     rect(20 + (i * 14), 46, 8, 8);
   }
-  
-  //Display our score text and guide text
-  
+
+  // Display our score text and guide text
   textAlign(RIGHT);
   text("BEST: " + highScore, width - 20, 35);
 
@@ -144,36 +201,9 @@ void playGame() {
   text("[CLICK or SPACE] Flip Rail", width / 2, 365);
 }
 
-// CUSTOM FUNCTIONS
 
-// Custom Function 1: Uses parameters to draw the ceiling and floor rails
-void drawRails(float topY, float bottomY) {
-  stroke(255);
-  strokeWeight(2);
-  //uses width so the rails reacches all the way to width of the window screen
-  line(0, topY, width, topY);
-  line(0, bottomY, width, bottomY);
-}
+// SCREEN RENDERING
 
-// Custom Function 2: Uses parameters and returns true if player hits the block
-boolean checkCollision(float obstacleX, boolean obstacleOnFloor) {
-  boolean sameX = (obstacleX < playerX + 30) && (obstacleX + 30 > playerX);
-  boolean sameRail = (playerOnFloor == obstacleOnFloor);
-  return sameX && sameRail;
-}
-
-// Helper function to reset game values for a new round
-void resetGame() {
-
-  playerOnFloor = true;
-  boxX = width;
-  boxOnFloor = true;
-  current_speed = default_speed;
-  score = 0;
-  gameState = 1;
-}
-
-// SCREENS
 void drawStartScreen() {
   fill(255);
   textAlign(CENTER);
@@ -198,31 +228,65 @@ void drawGameOverScreen() {
   text("CLICK or press SPACE to play again", width / 2, 250);
 }
 
-// INPUT HANDLING (Safe against unexpected keys or clicks)
+
+// CUSTOM FUNCTIONS
+
+// Custom Function 1: Uses parameters to draw the ceiling and floor rails
+void drawRails(float topY, float bottomY) {
+  stroke(255);
+  strokeWeight(2);
+
+  // Uses width so the rails reach all the way to the width of the window screen
+  line(0, topY, width, topY);
+  line(0, bottomY, width, bottomY);
+}
+
+// Custom Function 2: Uses parameters and returns true if player hits the block
+boolean checkCollision(float obstacleX, boolean obstacleOnFloor) {
+  boolean sameX = (obstacleX < playerX + 30) && (obstacleX + 30 > playerX);
+  boolean sameRail = (playerOnFloor == obstacleOnFloor);
+
+  return sameX && sameRail;
+}
+
+// Helper function to reset game values for a new round
+void resetGame() {
+  playerOnFloor = true;
+  boxX = width;
+  boxOnFloor = true;
+  current_speed = default_speed;
+  score = 0;
+  gameState = 1;
+}
+
+
+// INPUT HANDLING
+
+// Handles both mouse and keyboard actions
 void handleAction() {
   if (gameState == 0) {
-    //plays music when we are playing the game
+    // Plays music when we are playing the game
     bgMusic.loop();
     gameState = 1;
   } 
-  //Make it so that our player only moves up and down during playing state
   else if (gameState == 1) {
+    // Makes it so that our player only moves up and down during playing state
     jump.play();
     playerOnFloor = !playerOnFloor;
   } 
   else {
-    //reset the game state
+    // Resets the game state
     bgMusic.loop();
     resetGame();
   }
 }
 
-//built in callback for checking mouse input
+// Built-in callback for checking mouse input
 void mousePressed() {
   handleAction();
 }
 
-//built in callback for checking keyboard input
+// Built-in callback for checking keyboard input
 void keyPressed() {
   if (key == ' ') {
     handleAction();

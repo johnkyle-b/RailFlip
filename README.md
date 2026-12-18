@@ -5,10 +5,17 @@ A minimalist, black-and-white 1-button arcade runner built in Processing 4 for *
 ## Author
 * John Kyle C. Berangel
 
+## Requirements
+- **Processing 4**
+- **Sound** library (by The Processing Foundation)
+
 ## How to Run
 1. Download or clone this repository.
 2. Open `RailFlip/RailFlip.pde` in **Processing 4**.
-3. Click the **Run** button (Play icon) at the top left.
+3. Install the required Sound library:
+   - Go to **Sketch > Import Library... > Manage Libraries...**
+   - Search for **Sound** (by The Processing Foundation) and click **Install**.
+4. Click the **Run** button (Play icon) at the top left.
 
 ## How to Play
 * **Click** anywhere on the window or press the **Spacebar** to start.

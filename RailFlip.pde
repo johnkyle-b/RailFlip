@@ -142,7 +142,7 @@ void checkObstacleReset() {
 
 // Checks if the player crashes into an obstacle
 void checkGameCollision() {
-  if (checkCollision(boxX, boxOnFloor)) {
+  if (checkCollision(boxX,boxW, boxOnFloor)) {
     explosion.play();
     bgMusic.stop();
 
@@ -242,8 +242,8 @@ void drawRails(float topY, float bottomY) {
 }
 
 // Custom Function 2: Uses parameters and returns true if player hits the block
-boolean checkCollision(float obstacleX, boolean obstacleOnFloor) {
-  boolean sameX = (obstacleX < playerX + 30) && (obstacleX + 30 > playerX);
+boolean checkCollision(float obstacleX,float obstacleW, boolean obstacleOnFloor){
+  boolean sameX = (obstacleX < playerX + playerW) && (obstacleX + obstacleW > playerX);
   boolean sameRail = (playerOnFloor == obstacleOnFloor);
 
   return sameX && sameRail;

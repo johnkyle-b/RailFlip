@@ -36,6 +36,8 @@ float boxH = 45;
 float boxX = 600;
 float boxY = 110;
 boolean boxOnFloor = true;
+//index 0 is blue and index 2 is red
+color[] playerColors = {color(60, 140, 255), color(255, 60, 60)};
 
 boolean playerOnFloor = true;
 float default_speed = 5;
@@ -50,10 +52,10 @@ float playerX = 90;
 
 void setup() {
   // Used AI for this to learn how to play sounds in Processing
-  scoreUp = new SoundFile(this, "data/scoreUp.wav");
-  explosion = new SoundFile(this, "data/explosion.wav");
-  bgMusic = new SoundFile(this, "data/bgMusic.mp3");
-  jump = new SoundFile(this, "data/jump.wav");
+  scoreUp = new SoundFile(this, "scoreUp.wav");
+  explosion = new SoundFile(this, "explosion.wav");
+  bgMusic = new SoundFile(this, "bgMusic.mp3");
+  jump = new SoundFile(this, "jump.wav");
 
   size(600, 400);
   surface.setTitle("Rail Flip");
@@ -71,11 +73,9 @@ void draw() {
   // Selection (if / else if / else) switches between screens
   if (gameState == 0) {
     drawStartScreen();
-  } 
-  else if (gameState == 1) {
+  } else if (gameState == 1) {
     playGame();
-  } 
-  else {
+  } else {
     drawGameOverScreen();
   }
 }
@@ -104,8 +104,7 @@ void playGame() {
 void updatePlayer() {
   if (playerOnFloor) {
     playerY = 260;
-  } 
-  else {
+  } else {
     playerY = 110;
   }
 }
@@ -116,8 +115,7 @@ void updateObstacle() {
 
   if (boxOnFloor) {
     boxY = 245;
-  } 
-  else {
+  } else {
     boxY = 110;
   }
 }
@@ -142,7 +140,7 @@ void checkObstacleReset() {
 
 // Checks if the player crashes into an obstacle
 void checkGameCollision() {
-  if (checkCollision(boxX,boxW, boxOnFloor)) {
+  if (checkCollision(boxX, boxW, boxOnFloor)) {
     explosion.play();
     bgMusic.stop();
 
@@ -156,10 +154,9 @@ void checkGameCollision() {
 // Draws the player square on either the floor or ceiling
 void drawPlayer() {
   if (playerOnFloor) {
-    fill(60, 140, 255);
-  } 
-  else {
-    fill(255, 60, 60);
+    fill(playerColors[0]);
+  } else {
+    fill(playerColors[1]);
   }
 
   stroke(255);
@@ -242,7 +239,7 @@ void drawRails(float topY, float bottomY) {
 }
 
 // Custom Function 2: Uses parameters and returns true if player hits the block
-boolean checkCollision(float obstacleX,float obstacleW, boolean obstacleOnFloor){
+boolean checkCollision(float obstacleX, float obstacleW, boolean obstacleOnFloor) {
   boolean sameX = (obstacleX < playerX + playerW) && (obstacleX + obstacleW > playerX);
   boolean sameRail = (playerOnFloor == obstacleOnFloor);
 
@@ -268,13 +265,11 @@ void handleAction() {
     // Plays music when we are playing the game
     bgMusic.loop();
     gameState = 1;
-  } 
-  else if (gameState == 1) {
+  } else if (gameState == 1) {
     // Makes it so that our player only moves up and down during playing state
     jump.play();
     playerOnFloor = !playerOnFloor;
-  } 
-  else {
+  } else {
     // Resets the game state
     bgMusic.loop();
     resetGame();
